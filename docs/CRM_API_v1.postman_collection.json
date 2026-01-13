@@ -1,0 +1,606 @@
+{
+  "info": {
+    "name": "CRM API v1",
+    "description": "Complete API collection for CRM API v1 - includes clients, projects, tasks, payments, webhooks, and advanced features",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "{{protocol}}{{domain}}{{port}}/api/v1",
+      "type": "string",
+      "description": "Base API URL"
+    },
+    {
+      "key": "protocol",
+      "value": "http",
+      "type": "string"
+    },
+    {
+      "key": "domain",
+      "value": "localhost",
+      "type": "string"
+    },
+    {
+      "key": "port",
+      "value": ":8000",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "{{your_auth_token}}",
+      "type": "string",
+      "description": "Generate via POST /tokens endpoint"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript<script src='https://example.com/polyfill.js'>",
+        "exec": [
+          "// Set required headers",
+          "pm.request.headers.add({\n            key: 'Accept',\n            value: 'application/json'\n          });",
+          "pm.request.headers.add({\n            key: 'Content-Type',\n            value: 'application/json'\n          });"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "🚀 Authentication & Setup",
+      "description": "Setup and token management endpoints",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "health"]
+            },
+            "description": "Public health check endpoint to verify API availability"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/user",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "user"]
+            },
+            "description": "Get authenticated user information"
+          },
+          "response": []
+        },
+        {
+          "name": "Create API Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Integration\",\n  \"abilities\": [\"*\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/tokens",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "tokens"]
+            },
+            "description": "Create a new API token for authentication. IMPORTANT: Save the token value immediately as it will not be shown again."
+          },
+          "response": []
+        },
+        {
+          "name": "List API Tokens",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tokens",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "tokens"]
+            },
+            "description": "List all user's API tokens (plaintext tokens are not included)"
+          },
+          "response": []
+        },
+        {
+          "name": "Revoke API Token",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tokens/1",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "tokens", "1"]
+            },
+            "description": "Revoke/deletes an API token (cannot be undone)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "👥 Clients",
+      "description": "Client management endpoints",
+      "item": [
+        {
+          "name": "List Clients (with filtering)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clients?status=active&type=company&search=acme&include=projects,activities&per_page=20",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "clients"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active",
+                  "description": "Filter by status (active, inactive, pending)"
+                },
+                {
+                  "key": "type",
+                  "value": "company",
+                  "description": "Filter by type (company, individual)"
+                },
+                {
+                  "key": "search",
+                  "value": "acme",
+                  "description": "Search name and email fields"
+                },
+                {
+                  "key": "include",
+                  "value": "projects,activities",
+                  "description": "Include related resources"
+                },
+                {
+                  "key": "per_page",
+                  "value": "20",
+                  "description": "Pagination size (1-100)"
+                }
+              ]
+            },
+            "description": "List clients with optional filters and includes"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Client (with idempotency)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Unique key to prevent duplicate operations"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Corporation\",\n  \"email\": \"contact@acme.com\",\n  \"type\": \"company\",\n  \"status\": \"active\",\n  \"phone\": \"+1-555-0123\",\n  \"website\": \"https://acme.com\",\n  \"address\": \"123 Main St\",\n  \"city\": \"Anytown\",\n  \"state\": \"CA\",\n  \"postal_code\": \"12345\",\n  \"country\": \"USA\",\n  \"notes\": \"Premium client with multiple projects\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/clients",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "clients"]
+            },
+            "description": "Create a new client. Use Idempotency-Key header to prevent duplicates."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Client Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/clients/1",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "clients", "1"]
+            },
+            "description": "Get detailed client information"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Client",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Corp (Updated)\",\n  \"email\": \"info@acmecorp.com\",\n  \"status\": \"active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/1",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "clients", "1"]
+            },
+            "description": "Update client information"
+          },
+          "response": []
+        },
+        {
+          "name": "Import Clients (bulk)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clients\": [\n    {\n      \"name\": \"Client A\",\n      \"email\": \"client.a@example.com\",\n      \"type\": \"company\",\n      \"status\": \"active\"\n    },\n    {\n      \"name\": \"Client B\",\n      \"email\": \"client.b@example.com\",\n      \"type\": \"individual\",\n      \"status\": \"pending\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/clients/import",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "clients", "import"]
+            },
+            "description": "Import multiple clients in bulk (limited to 10 per minute)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📂 Projects",
+      "description": "Project management endpoints",
+      "item": [
+        {
+          "name": "List Projects",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/projects?client_id=1&status=active&include=client,tasks&per_page=25",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "projects"],
+              "query": [
+                {
+                  "key": "client_id",
+                  "value": "1",
+                  "description": "Filter by client ID"
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "description": "Filter by project status"
+                },
+                {
+                  "key": "include",
+                  "value": "client,tasks",
+                  "description": "Include related resources"
+                },
+                {
+                  "key": "per_page",
+                  "value": "25",
+                  "description": "Pagination size"
+                }
+              ]
+            },
+            "description": "List projects with filtering and includes"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client_id\": 1,\n  \"name\": \"Website Redesign\",\n  \"status\": \"planning\",\n  \"priority\": \"high\",\n  \"start_date\": \"2026-02-01\",\n  \"deadline\": \"2026-04-01\",\n  \"budget\": 15000.00,\n  \"description\": \"Complete website redesign with new features\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/projects",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "projects"]
+            },
+            "description": "Create a new project with idempotency"
+          },
+          "response": []
+        },
+        {
+          "name": "Bulk Update Project Status",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"status\": \"in_progress\"\n    },\n    {\n      \"id\": 2,\n      \"status\": \"completed\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/projects/bulk-status",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "projects", "bulk-status"]
+            },
+            "description": "Update multiple project statuses in bulk (limited to 10 per minute)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "✅ Tasks",
+      "description": "Task management with bulk operations",
+      "item": [
+        {
+          "name": "List Tasks with Views",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tasks/views/inbox",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "tasks", "views", "inbox"]
+            },
+            "description": "Get inbox tasks (today + overdue + no due date)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Setup client meeting\",\n  \"description\": \"Prepare agenda and confirm attendance\",\n  \"status\": \"todo\",\n  \"priority\": \"high\",\n  \"due_date\": \"2026-01-20\",\n  \"project_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks",
+              "host": ["{{protocol}}", "{{domain}}", ""],
+              "path": ["api", "v1", "tasks"]
+            },
+            "description": "Create a new task with idempotency"
+          },
+          "response": []
+        },
+        {
+          "name": "Bulk Complete Tasks",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [1, 2, 3]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/tasks/bulk-complete",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "tasks", "bulk-complete"]
+            },
+            "description": "Mark multiple tasks as completed (limited to 10 per minute)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "💰 Payments",
+      "description": "Payment management and financial operations",
+      "item": [
+        {
+          "name": "List Project Payments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/projects/1/payments?per_page=50",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "projects", "1", "payments"],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "50",
+                  "description": "Get up to 50 payments per page"
+                }
+              ]
+            },
+            "description": "List all payments for a specific project"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5000.00,\n  \"payment_date\": \"2026-01-15\",\n  \"payment_method\": \"bank_transfer\",\n  \"reference_number\": \"PMT-001\",\n  \"notes\": \"Initial project payment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/projects/1/payments",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "projects", "1", "payments"]
+            },
+            "description": "Record a payment for a project with idempotency"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔔 Webhooks",
+      "description": "Webhook management and event subscriptions",
+      "item": [
+        {
+          "name": "List Webhooks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/webhooks",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "webhooks"]
+            },
+            "description": "List all webhook subscriptions"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Webhook",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://example.com/webhook\",\n  \"events\": [\n    \"client.created\",\n    \"payment.received\"\n  ],\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/webhooks",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "webhooks"]
+            },
+            "description": "Create a new webhook subscription. IMPORTANT: Save the secret from the response immediately."
+          },
+          "response": []
+        },
+        {
+          "name": "View Webhook Delivery Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/webhooks/1/deliveries?success=false",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "webhooks", "1", "deliveries"],
+              "query": [
+                {
+                  "key": "success",
+                  "value": "false",
+                  "description": "Filter failed deliveries"
+                }
+              ]
+            },
+            "description": "View delivery logs for a specific webhook"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📊 Reports & Analytics",
+      "description": "Financial reports and analytics endpoints",
+      "item": [
+        {
+          "name": "Financial Summary Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/summary",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "reports", "summary"]
+            },
+            "description": "Get overall financial summary (rate limited)"
+          },
+          "response": []
+        },
+        {
+          "name": "Monthly Financial Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/financials/monthly?year=2026",
+              "host": ["{{protocol}}", "{{domain}}", "{{port}}"],
+              "path": ["api", "v1", "reports", "financials", "monthly"],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "description": "Year for report"
+                }
+              ]
+            },
+            "description": "Get monthly financial breakdown (rate limited)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

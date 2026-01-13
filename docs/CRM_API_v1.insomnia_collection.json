@@ -1,0 +1,477 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-01-13T04:20:34.007Z",
+  "__export_source": "insomnia.desktop.app:v9.0.0",
+  "resources": [
+    {
+      "_id": "wrk_01",
+      "parentId": null,
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "CRM API v1",
+      "description": "Complete API workspace for CRM API v1 - includes clients, projects, tasks, payments, webhooks",
+      "scope": "design",
+      "_type": "workspace"
+    },
+    {
+      "_id": "env_01",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "Development",
+      "data": {
+        "base_url": "http://localhost:8000/api/v1",
+        "auth_token": "{{your_auth_token_here}}"
+      },
+      "dataPropertyOrder": {
+        "&": ["base_url", "auth_token"]
+      },
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": -1705102416000,
+      "_type": "environment"
+    },
+    {
+      "_id": "req_01",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "Health Check",
+      "description": "Public health check endpoint to verify API availability",
+      "method": "GET",
+      "url": "{{ base_url }}/health",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102416000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_02",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "Create API Token",
+      "description": "Create a new API token for authentication",
+      "method": "POST",
+      "url": "{{ base_url }}/tokens",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Insomnia Integration\",\n  \"abilities\": [\"*\"]\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102415999,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_03",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "Get Current User",
+      "description": "Get authenticated user information",
+      "method": "GET",
+      "url": "{{ base_url }}/user",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ auth_token }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102415998,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_04",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "Create Client (Idempotent)",
+      "description": "Create a new client with Idempotency-Key header",
+      "method": "POST",
+      "url": "{{ base_url }}/clients",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Acme Corporation\",\n  \"email\": \"contact@acme.com\",\n  \"type\": \"company\",\n  \"status\": \"active\",\n  \"phone\": \"+1-555-0123\",\n  \"website\": \"https://acme.com\",\n  \"address\": \"123 Main St\",\n  \"city\": \"Anytown\",\n  \"state\": \"CA\",\n  \"postal_code\": \"12345\",\n  \"country\": \"USA\",\n  \"notes\": \"Premium client with multiple projects\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ auth_token }}"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{ generate_uuid() }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102415997,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_05",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "List Clients (Filtered)",
+      "description": "List clients with filters and includes",
+      "method": "GET",
+      "url": "{{ base_url }}/clients?status=active&type=company&search=acme&include=projects,activities&per_page=20",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ auth_token }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102415996,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_06",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "Create Project",
+      "description": "Create a new project with idempotency",
+      "method": "POST",
+      "url": "{{ base_url }}/projects",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"client_id\": 1,\n  \"name\": \"Website Redesign\",\n  \"status\": \"planning\",\n  \"priority\": \"high\",\n  \"start_date\": \"2026-02-01\",\n  \"deadline\": \"2026-04-01\",\n  \"budget\": 15000.00,\n  \"description\": \"Complete website redesign with new features\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ auth_token }}"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{ generate_uuid() }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102415995,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_07",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "Create Task",
+      "description": "Create a new task for a project",
+      "method": "POST",
+      "url": "{{ base_url }}/tasks",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"title\": \"Setup client meeting\",\n  \"description\": \"Prepare agenda and confirm attendance\",\n  \"status\": \"todo\",\n  \"priority\": \"high\",\n  \"due_date\": \"2026-01-20\",\n  \"project_id\": 1\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ auth_token }}"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{ generate_uuid() }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102415994,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_08",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "Bulk Complete Tasks",
+      "description": "Mark multiple tasks as completed in bulk",
+      "method": "POST",
+      "url": "{{ base_url }}/tasks/bulk-complete",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"ids\": [1, 2, 3]\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ auth_token }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102415993,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_09",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "Record Payment",
+      "description": "Record a payment for a project",
+      "method": "POST",
+      "url": "{{ base_url }}/projects/1/payments",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"amount\": 5000.00,\n  \"payment_date\": \"2026-01-15\",\n  \"payment_method\": \"bank_transfer\",\n  \"reference_number\": \"PMT-001\",\n  \"notes\": \"Initial project payment\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ auth_token }}"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "{{ generate_uuid() }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102415992,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_10",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "Create Webhook",
+      "description": "Create a webhook subscription for events",
+      "method": "POST",
+      "url": "{{ base_url }}/webhooks",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"url\": \"https://example.com/webhook\",\n  \"events\": [\n    \"client.created\",\n    \"payment.received\"\n  ],\n  \"active\": true\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ auth_token }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102415991,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_11",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "Get Financial Summary",
+      "description": "Get overall financial summary (rate limited)",
+      "method": "GET",
+      "url": "{{ base_url }}/reports/summary",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ auth_token }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102415990,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_12",
+      "parentId": "wrk_01",
+      "modified": 1705102416000,
+      "created": 1705102416000,
+      "name": "View Tasks - Inbox",
+      "description": "Get inbox view of tasks (today + overdue)",
+      "method": "GET",
+      "url": "{{ base_url }}/tasks/views/inbox",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Authorization",
+          "value": "Bearer {{ auth_token }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1705102415989,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    }
+  ]
+}

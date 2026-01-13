@@ -1,12 +1,53 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Livewire\Activities\ActivitiesList;
+use App\Livewire\Clients\ClientDetails;
+use App\Livewire\Clients\ClientForm;
+use App\Livewire\Clients\ClientsList;
+use App\Livewire\Projects\ProjectDetails;
+use App\Livewire\Projects\ProjectForm;
+use App\Livewire\Projects\ProjectsList;
+use App\Livewire\Reports\MonthlyFinancials;
+use App\Livewire\Reports\OutstandingBalances;
+use App\Livewire\Settings\AccountSettings;
+use App\Livewire\Tasks\AllTasks;
+use App\Livewire\Tasks\ByProject;
+use App\Livewire\Tasks\Completed;
+use App\Livewire\Tasks\Inbox;
+use App\Livewire\Tasks\Today;
+use App\Livewire\Tasks\Upcoming;
 
 Route::view('/', 'welcome');
 
-Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
-    ->name('dashboard');
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    Route::get('clients', ClientsList::class)->name('clients.index');
+    Route::get('clients/create', ClientForm::class)->name('clients.create');
+    Route::get('clients/{client}', ClientDetails::class)->name('clients.show');
+    Route::get('clients/{client}/edit', ClientForm::class)->name('clients.edit');
+
+    Route::get('projects', ProjectsList::class)->name('projects.index');
+    Route::get('projects/create', ProjectForm::class)->name('projects.create');
+    Route::get('projects/{project}', ProjectDetails::class)->name('projects.show');
+    Route::get('projects/{project}/edit', ProjectForm::class)->name('projects.edit');
+
+    Route::get('activities', ActivitiesList::class)->name('activities.index');
+
+    Route::get('reports/financials/monthly', MonthlyFinancials::class)->name('reports.financials.monthly');
+    Route::get('reports/financials/outstanding', OutstandingBalances::class)->name('reports.financials.outstanding');
+
+    Route::get('settings/account', AccountSettings::class)->name('settings.account');
+
+    Route::get('tasks/inbox', Inbox::class)->name('tasks.inbox');
+    Route::get('tasks/today', Today::class)->name('tasks.today');
+    Route::get('tasks/all', AllTasks::class)->name('tasks.all');
+    Route::get('tasks/create', AllTasks::class)->name('tasks.create');
+    Route::get('tasks/upcoming', Upcoming::class)->name('tasks.upcoming');
+    Route::get('tasks/completed', Completed::class)->name('tasks.completed');
+    Route::get('tasks/by-project', ByProject::class)->name('tasks.byProject');
+});
 
 Route::view('profile', 'profile')
     ->middleware(['auth'])

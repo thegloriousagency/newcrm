@@ -1,3 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght,GRAD,YOPQ@8..144,25..151,100..1000,-200..150,25..135&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Sidebar Navigation Item */
+@layer components {
+  .page-shell {
+    @apply px-5 lg:px-10 w-full;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 px-3 py-3 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-700/50 transition-colors cursor-pointer relative;
+  }
+
+  /* Active Navigation Item */
+  .nav-item.active {
+    @apply bg-slate-700/50 text-white;
+  }
+
+  /* Icon Sizing */
+  .nav-item .icon {
+    @apply w-6 h-6 flex-shrink-0;
+  }
+
+  /* Label Styling */
+  .nav-item .label {
+    @apply text-sm font-medium whitespace-nowrap;
+  }
+}
