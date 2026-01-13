@@ -18,7 +18,12 @@ use App\Livewire\Tasks\Inbox;
 use App\Livewire\Tasks\Today;
 use App\Livewire\Tasks\Upcoming;
 
-Route::view('/', 'welcome');
+Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+    return redirect()->route('login');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');

@@ -11,10 +11,8 @@ class ScribeServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Register the documentation route
-        if (config('app.env') === 'local' || config('app.env') === 'documentation') {
-            \Knuckles\Scribe\Scribe::registerRoutes();
-        }
+        // Scribe automatically registers routes in newer versions
+        // No need for manual route registration
     }
 
     /**

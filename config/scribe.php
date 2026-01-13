@@ -19,32 +19,32 @@ return [
     ],
     'strategies' => [
         'metadata' => [
-            \Knuckles\\Scribe\\Extracting\\Strategies\\Metadata\\GetFromDocBlocks::class,
+            \Knuckles\Scribe\Extracting\Strategies\Metadata\GetFromDocBlocks::class,
         ],
         'urlParameters' => [
-            \Knuckles\\Scribe\\Extracting\\Strategies\\UrlParameters\\GetFromLaravelAPI::class,
+            \Knuckles\Scribe\Extracting\Strategies\UrlParameters\GetFromLaravelAPI::class,
         ],
         'queryParameters' => [
-            \Knuckles\\Scribe\\Extracting\\Strategies\\QueryParameters\\GetFromQueryParamTag::class,
+            \Knuckles\Scribe\Extracting\Strategies\QueryParameters\GetFromQueryParamTag::class,
         ],
         'headers' => [
-            \Knuckles\\Scribe\\Extracting\\Strategies\\Headers\\GetFromRouteRules::class,
+            \Knuckles\Scribe\Extracting\Strategies\Headers\GetFromRouteRules::class,
         ],
         'bodyParameters' => [
-            \Knuckles\\Scribe\\Extracting\\Strategies\\BodyParameters\\GetFromFormRequest::class,
+            \Knuckles\Scribe\Extracting\Strategies\BodyParameters\GetFromFormRequest::class,
         ],
         'responses' => [
-            \Knuckles\\Scribe\\Extracting\\Strategies\\Responses\\UseTransformerTags::class,
-            \Knuckles\\Scribe\\Extracting\\Strategies\\Responses\\UseResponseTag::class,
-            \Knuckles\\Scribe\\Extracting\\Strategies\\Responses\\UseResponseFileTag::class,
-            \Knuckles\\Scribe\\Extracting\\Strategies\\Responses\\UseApiResourceTags::class,
-            \Knuckles\\Scribe\\Extracting\\Strategies\\Responses\\ResponseCalls::class,
+            \Knuckles\Scribe\Extracting\Strategies\Responses\UseTransformerTags::class,
+            \Knuckles\Scribe\Extracting\Strategies\Responses\UseResponseTag::class,
+            \Knuckles\Scribe\Extracting\Strategies\Responses\UseResponseFileTag::class,
+            \Knuckles\Scribe\Extracting\Strategies\Responses\UseApiResourceTags::class,
+            \Knuckles\Scribe\Extracting\Strategies\Responses\ResponseCalls::class,
         ],
     ],
     'fractal' => [
         'serializer' => null,
     ],
-    'routeMatcher' => \Knuckles\\Scribe\\Matching\\RouteMatcher::class,
+    'routeMatcher' => \Knuckles\Scribe\Matching\RouteMatcher::class,
     'routes' => [
         [
             'match' => [
