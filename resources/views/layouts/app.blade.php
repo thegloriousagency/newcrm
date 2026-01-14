@@ -20,25 +20,16 @@
                 <x-app-header />
                 <!-- Page Content -->
                 <main>
-                    @if (session('message'))
-                        <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 3000)" x-show="show" class="page-shell pt-6">
-                            <div class="rounded-md bg-green-50 p-4 text-sm text-green-700 border border-green-200">
-                                {{ session('message') }}
-                            </div>
-                        </div>
-                    @endif
-                    @if (session('error'))
-                        <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 3000)" x-show="show" class="page-shell pt-6">
-                            <div class="rounded-md bg-red-50 p-4 text-sm text-red-700 border border-red-200">
-                                {{ session('error') }}
-                            </div>
-                        </div>
-                    @endif
                     <div class="page-shell py-6">
                         {{ $slot }}
                     </div>
                 </main>
             </div>
         </div>
+
+        <!-- Toast Notification Container -->
+        <x-toast-container />
+
+        @stack('scripts')
     </body>
 </html>

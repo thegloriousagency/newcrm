@@ -44,6 +44,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('invoices/create', \App\Livewire\Invoices\InvoiceCreate::class)->name('invoices.create');
     Route::get('invoices/{invoice}', InvoiceShow::class)->name('invoices.show');
     Route::get('invoices/{invoice}/edit', \App\Livewire\Invoices\InvoiceEdit::class)->name('invoices.edit');
+    
+    // Invoice PDF routes
+    Route::get('invoices/{invoice}/render', [\App\Http\Controllers\Web\InvoiceRenderController::class, '__invoke'])
+        ->name('invoices.render');
+    Route::get('invoices/{invoice}/pdf', [\App\Http\Controllers\Web\InvoicePdfController::class, 'download'])
+        ->name('invoices.pdf.download');
+    Route::get('invoices/{invoice}/pdf/{version}', [\App\Http\Controllers\Web\InvoicePdfController::class, 'download'])
+        ->name('invoices.pdf.download.version');
+    Route::post('invoices/{invoice}/pdf/regenerate', [\App\Http\Controllers\Web\InvoicePdfController::class, 'regenerate'])
+        ->name('invoices.pdf.regenerate');
+    Route::get('invoices/{invoice}/pdf/status', [\App\Http\Controllers\Web\InvoicePdfController::class, 'status'])
+        ->name('invoices.pdf.status');
 
     Route::get('activities', ActivitiesList::class)->name('activities.index');
 

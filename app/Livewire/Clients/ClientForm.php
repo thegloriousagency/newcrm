@@ -137,11 +137,19 @@ class ClientForm extends Component
             
             // Update/create tax configuration
             if ($taxData) {
-                $this->client->clientTaxes()->update(['is_default' => false]); // Remove existing default
-                $this->client->clientTaxes()->create($taxData);
+                // Remove default flag from all other tax types
+                $this->client->clientTaxes()
+                    ->where('tax_type', '!=', $taxData['tax_type'])
+                    ->update(['is_default' => false]);
+
+                // Update or create the tax configuration for this tax type
+                $this->client->clientTaxes()->updateOrCreate(
+                    ['tax_type' => $taxData['tax_type']],
+                    $taxData
+                );
             }
             
-            session()->flash('message', 'Client updated successfully');
+            toast()->success('Client updated successfully');
             $this->redirect(route('clients.show', $this->client->id), navigate: true);
             return;
         }
@@ -161,7 +169,7 @@ class ClientForm extends Component
             $client->clientTaxes()->create($taxData);
         }
 
-        session()->flash('message', 'Client created successfully');
+        toast()->success('Client created successfully');
         $this->redirect(route('clients.show', $client->id), navigate: true);
     }
 
@@ -171,7 +179,7 @@ class ClientForm extends Component
             $this->client->deleteOldLogo();
             $this->client->update(['logo' => null]);
             $this->existingLogo = null;
-            session()->flash('message', 'Logo removed successfully');
+            toast()->success('Logo removed successfully');
         }
     }
 

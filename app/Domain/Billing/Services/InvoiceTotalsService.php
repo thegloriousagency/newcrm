@@ -19,9 +19,15 @@ class InvoiceTotalsService
         }
 
         // Calculate invoice totals
-        $subtotal = $invoice->items->sum('line_subtotal');
-        $taxTotal = $invoice->items->sum('line_tax');
-        $total = $invoice->items->sum('line_total');
+        // Subtotal is the sum of all line items (no tax on individual lines)
+        $subtotal = $invoice->items->sum('line_total');
+
+        // Tax is calculated once on the total subtotal at invoice level
+        $taxRate = $invoice->tax_rate ?? 0;
+        $taxTotal = $taxRate > 0 ? ($subtotal * $taxRate / 100) : 0;
+
+        // Total is subtotal + tax
+        $total = $subtotal + $taxTotal;
 
         // Update invoice totals
         $invoice->subtotal = $subtotal;

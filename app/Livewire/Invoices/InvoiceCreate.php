@@ -5,6 +5,7 @@ namespace App\Livewire\Invoices;
 use App\Domain\Billing\Models\BillingProfile;
 use App\Domain\Billing\Models\Invoice;
 use App\Domain\Billing\Services\InvoiceNumberService;
+use App\Domain\Client\Models\Client;
 use App\Domain\Project\Models\Project;
 use App\Domain\Shared\Enums\Currency;
 use Illuminate\Support\Collection;
@@ -29,6 +30,9 @@ class InvoiceCreate extends Component
     public function mount(): void
     {
         $this->authorize('create', Invoice::class);
+
+        // Set issue date to today by default
+        $this->issue_date = now()->format('Y-m-d');
 
         $defaultProfile = BillingProfile::where('is_default', true)->first();
         if ($defaultProfile) {
@@ -83,7 +87,7 @@ class InvoiceCreate extends Component
     #[Computed]
     public function selectedProject(): ?Project
     {
-        if (! $this->project_id) {
+        if (!$this->project_id) {
             return null;
         }
 
@@ -95,16 +99,16 @@ class InvoiceCreate extends Component
 
     public function updatedBillingProfileId(): void
     {
-        if (! $this->billing_profile_id) {
+        if (!$this->billing_profile_id) {
             return;
         }
 
         $profile = BillingProfile::find($this->billing_profile_id);
-        if (! $profile) {
+        if (!$profile) {
             return;
         }
 
-        if (! $this->currencyManuallySet || $this->currency === null || $this->currency === '') {
+        if (!$this->currencyManuallySet || $this->currency === null || $this->currency === '') {
             $this->currency = $profile->default_currency?->value
                 ?? (string) $profile->default_currency;
         }
@@ -127,6 +131,34 @@ class InvoiceCreate extends Component
         $this->projectSearch = '';
     }
 
+    #[Computed]
+    public function selectedClient(): ?Client
+    {
+        if (!$this->project_id) {
+            return null;
+        }
+
+        $project = Project::query()
+            ->accessibleTo(auth()->user())
+            ->with('client')
+            ->find($this->project_id);
+
+        return $project?->client;
+    }
+
+    #[Computed]
+    public function selectedClientTaxRate(): float
+    {
+        $client = $this->selectedClient;
+
+        if (!$client) {
+            return 0.0;
+        }
+
+        // Use the client's default tax rate attribute
+        return $client->defaultTaxRate;
+    }
+
     public function save(InvoiceNumberService $invoiceNumberService): void
     {
         $validated = $this->validate();
@@ -147,10 +179,7 @@ class InvoiceCreate extends Component
                 ?? 'CAD';
 
             // Get client's default tax rate
-            $clientTaxRate = $project->client->clientTaxes()
-                ->default()
-                ->currentlyEffective()
-                ->value('rate') ?? 0.0;
+            $clientTaxRate = $project->client->defaultTaxRate;
 
             $issueDate = $validated['issue_date'] ? \Carbon\Carbon::parse($validated['issue_date']) : null;
 
@@ -165,10 +194,11 @@ class InvoiceCreate extends Component
                 'notes' => $validated['notes'] ?? null,
                 'client_message' => $validated['client_message'] ?? null,
                 'tax_rate' => $clientTaxRate,
+                'tax_label' => $project->client->defaultTaxLabel,
             ]);
         });
 
-        session()->flash('message', 'Invoice created');
+        toast()->success('Invoice created');
         $this->redirect(route('invoices.show', $invoice->id), navigate: true);
     }
 

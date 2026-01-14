@@ -89,7 +89,8 @@ class ClientTaxTest extends TestCase
 
         $defaultTaxRate = $client->default_tax_rate;
 
-        $this->assertEquals(0.0, $defaultTaxRate);
+        // Updated: Now returns the effective tax rate as fallback
+        $this->assertEquals(5.0, $defaultTaxRate);
     }
 
     /** @test */

@@ -15,7 +15,7 @@ use Livewire\Component;
 class InvoiceEdit extends Component
 {
     public Invoice $invoice;
-    
+
     public ?int $project_id = null;
     public ?int $billing_profile_id = null;
     public ?string $currency = null;
@@ -31,7 +31,7 @@ class InvoiceEdit extends Component
     {
         $this->authorize('update', $invoice);
         $this->invoice = $invoice;
-        
+
         // Populate form with existing invoice data
         $this->project_id = $invoice->project_id;
         $this->billing_profile_id = $invoice->billing_profile_id;
@@ -87,7 +87,7 @@ class InvoiceEdit extends Component
     #[Computed]
     public function selectedProject(): ?Project
     {
-        if (! $this->project_id) {
+        if (!$this->project_id) {
             return null;
         }
 
@@ -99,16 +99,16 @@ class InvoiceEdit extends Component
 
     public function updatedBillingProfileId(): void
     {
-        if (! $this->billing_profile_id) {
+        if (!$this->billing_profile_id) {
             return;
         }
 
         $profile = BillingProfile::find($this->billing_profile_id);
-        if (! $profile) {
+        if (!$profile) {
             return;
         }
 
-        if (! $this->currencyManuallySet || $this->currency === null || $this->currency === '') {
+        if (!$this->currencyManuallySet || $this->currency === null || $this->currency === '') {
             $this->currency = $profile->default_currency?->value
                 ?? (string) $profile->default_currency;
         }
@@ -134,9 +134,9 @@ class InvoiceEdit extends Component
     public function save(): void
     {
         $this->authorize('update', $this->invoice);
-        
+
         if (!$this->invoice->isEditable()) {
-            session()->flash('error', 'Only draft invoices can be edited.');
+            toast()->error('Only draft invoices can be edited.');
             return;
         }
 
@@ -166,10 +166,11 @@ class InvoiceEdit extends Component
                 'due_date' => $validated['due_date'] ? \Carbon\Carbon::parse($validated['due_date']) : null,
                 'notes' => $validated['notes'] ?? null,
                 'client_message' => $validated['client_message'] ?? null,
+                'tax_label' => $project->client->defaultTaxLabel,
             ]);
         });
 
-        session()->flash('message', 'Invoice updated');
+        toast()->success('Invoice updated');
         $this->redirect(route('invoices.show', $this->invoice->id), navigate: true);
     }
 

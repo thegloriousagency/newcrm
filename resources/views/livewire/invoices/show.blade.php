@@ -45,40 +45,36 @@
                         <span wire:loading wire:target="confirmVoid,void">Voiding...</span>
                     </x-button>
                 @endif
+
+                <!-- PDF Actions -->
+                @if (!$invoice->isDraft())
+                    <div class="flex flex-wrap items-center gap-3">
+                        @if ($latestPdf ?? null)
+                            <!-- Download PDF Button -->
+                            <x-button variant="secondary" wire:click="downloadPdf" wire:loading.attr="disabled">
+                                <span wire:loading.remove>Download PDF</span>
+                                <span wire:loading>Downloading...</span>
+                            </x-button>
+                        @else
+                            <!-- Generate PDF Button (Only if enabled) -->
+                            @if ($pdfGenerationEnabled ?? false)
+                                <x-button variant="primary" wire:click="generatePdf" wire:loading.attr="disabled">
+                                    <span wire:loading.remove>Generate PDF</span>
+                                    <span wire:loading>Generating...</span>
+                                </x-button>
+                            @else
+                                <!-- PDF Generation Disabled Notice -->
+                                <x-button variant="secondary" disabled>
+                                    PDF Requires Server Upgrade
+                                </x-button>
+                            @endif
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
 
-        <!-- Error Message -->
-        @if ($errorMessage)
-            <div class="mt-4 rounded-md bg-red-50 p-4">
-                <div class="flex">
-                    <div class="flex-shrink-0">
-                        <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                        </svg>
-                    </div>
-                    <div class="ml-3">
-                        <p class="text-sm text-red-800">{{ $errorMessage }}</p>
-                    </div>
-                </div>
-            </div>
-        @endif
-
-        <!-- Flash Message -->
-        @if (session('message'))
-            <div class="mt-4 rounded-md bg-green-50 p-4">
-                <div class="flex">
-                    <div class="flex-shrink-0">
-                        <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                        </svg>
-                    </div>
-                    <div class="ml-3">
-                        <p class="text-sm text-green-800">{{ session('message') }}</p>
-                    </div>
-                </div>
-            </div>
-        @endif
+        <!-- Error Message and Flash Message will be handled by toast notifications -->
     </div>
 
     <!-- Tabs -->
@@ -195,32 +191,96 @@
 
             @if ($statusValue === 'draft')
                 @can('addItems', $invoice)
-                    <form wire:submit.prevent="addItem" class="mb-6 rounded-lg border border-gray-200 p-4 space-y-4">
-                        <div class="text-sm font-medium text-gray-900">Add line item</div>
-                        <div>
-                            <label class="text-sm font-medium text-gray-700">Description</label>
-                            <input type="text" class="mt-1 block w-full rounded-md border-gray-300" wire:model.live="itemDescription" />
-                            @error('itemDescription') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
-                        </div>
-                        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                    @if (!$editingItemId)
+                        <form wire:submit.prevent="addItem" class="mb-6 rounded-lg border border-gray-200 p-4 space-y-4">
+                            <div class="text-sm font-medium text-gray-900">Add line item</div>
                             <div>
-                                <label class="text-sm font-medium text-gray-700">Quantity</label>
-                                <input type="number" step="0.01" min="0" class="mt-1 block w-full rounded-md border-gray-300" wire:model.live="itemQuantity" />
-                                @error('itemQuantity') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                                <label class="text-sm font-medium text-gray-700">Description</label>
+                                <input type="text" class="mt-1 block w-full rounded-md border-gray-300" wire:model.live="itemDescription" />
+                                @error('itemDescription') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                             </div>
+
+                            <div class="flex items-center gap-2 mb-2">
+                                <input type="checkbox" id="itemFixedAmountToggle" wire:change="toggleItemFixedAmount" {{ $itemIsFixedAmount ? 'checked' : '' }} />
+                                <label for="itemFixedAmountToggle" class="text-sm font-medium text-gray-700">Fixed amount (no quantity/price)</label>
+                            </div>
+
+                            @if (!$itemIsFixedAmount)
+                                <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-700">Quantity</label>
+                                        <input type="number" step="0.01" min="0" class="mt-1 block w-full rounded-md border-gray-300" wire:model.live="itemQuantity" />
+                                        @error('itemQuantity') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                                    </div>
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-700">Unit Price</label>
+                                        <input type="number" step="0.01" min="0" class="mt-1 block w-full rounded-md border-gray-300" wire:model.live="itemUnitPrice" />
+                                        @error('itemUnitPrice') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                                    </div>
+                                </div>
+                            @else
+                                <div>
+                                    <label class="text-sm font-medium text-gray-700">Fixed Amount</label>
+                                    <input type="number" step="0.01" min="0" class="mt-1 block w-full rounded-md border-gray-300" wire:model.live="itemAmount" />
+                                    @error('itemAmount') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                                </div>
+                            @endif
+
+                            <div class="flex justify-end gap-2">
+                                <x-button type="submit" wire:loading.attr="disabled">
+                                    <span wire:loading.remove>Add Item</span>
+                                    <span wire:loading>Adding...</span>
+                                </x-button>
+                            </div>
+                        </form>
+                    @else
+                        <!-- Edit Form -->
+                        <form wire:submit.prevent="updateItem" class="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4 space-y-4">
+                            <div class="flex justify-between items-center">
+                                <div class="text-sm font-medium text-gray-900">Edit line item</div>
+                                <button type="button" wire:click="cancelEdit" class="text-sm text-blue-600 hover:text-blue-800">Cancel</button>
+                            </div>
+                            
                             <div>
-                                   <label class="text-sm font-medium text-gray-700">Unit Price</label>
-                                   <input type="number" step="0.01" min="0" class="mt-1 block w-full rounded-md border-gray-300" wire:model.live="itemUnitPrice" />
-                                   @error('itemUnitPrice') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
-                               </div>
-                        </div>
-                        <div class="flex justify-end">
-                            <x-button type="submit" wire:loading.attr="disabled">
-                                <span wire:loading.remove>Add Item</span>
-                                <span wire:loading>Adding...</span>
-                            </x-button>
-                        </div>
-                    </form>
+                                <label class="text-sm font-medium text-gray-700">Description</label>
+                                <input type="text" class="mt-1 block w-full rounded-md border-gray-300" wire:model.live="editDescription" />
+                                @error('editDescription') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div class="flex items-center gap-2 mb-2">
+                                <input type="checkbox" id="fixedAmountToggle" wire:change="toggleFixedAmount" {{ $editIsFixedAmount ? 'checked' : '' }} />
+                                <label for="fixedAmountToggle" class="text-sm font-medium text-gray-700">Fixed amount (no quantity/price)</label>
+                            </div>
+
+                            @if (!$editIsFixedAmount)
+                                <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-700">Quantity</label>
+                                        <input type="number" step="0.01" min="0" class="mt-1 block w-full rounded-md border-gray-300" wire:model.live="editQuantity" />
+                                        @error('editQuantity') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                                    </div>
+                                    <div>
+                                        <label class="text-sm font-medium text-gray-700">Unit Price</label>
+                                        <input type="number" step="0.01" min="0" class="mt-1 block w-full rounded-md border-gray-300" wire:model.live="editUnitPrice" />
+                                        @error('editUnitPrice') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                                    </div>
+                                </div>
+                            @else
+                                <div>
+                                    <label class="text-sm font-medium text-gray-700">Fixed Amount</label>
+                                    <input type="number" step="0.01" min="0" class="mt-1 block w-full rounded-md border-gray-300" wire:model.live="editLineTotal" />
+                                    @error('editLineTotal') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                                </div>
+                            @endif
+
+                            <div class="flex justify-end gap-2">
+                                <x-button type="submit" variant="primary" wire:loading.attr="disabled">
+                                    <span wire:loading.remove>Update Item</span>
+                                    <span wire:loading>Updating...</span>
+                                </x-button>
+                            </div>
+                        </form>
+                    @endif
                 @endcan
             @endif
 
@@ -232,6 +292,9 @@
                             <th class="py-3 text-right">Quantity</th>
                             <th class="py-3 text-right">Unit Price</th>
                             <th class="py-3 text-right">Amount</th>
+                            @if ($statusValue === 'draft' && \Illuminate\Support\Facades\Gate::check('addItems', $invoice))
+                                <th class="py-3 text-right">Actions</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -243,13 +306,21 @@
                                         <div class="text-sm text-gray-500 mt-1">{{ $item->notes }}</div>
                                     @endif
                                 </td>
-                                <td class="py-4 text-right">{{ number_format($item->quantity, 2) }}</td>
-                                <td class="py-4 text-right">{{ $invoice->currency }} {{ number_format($item->unit_price, 2) }}</td>
-                                <td class="py-4 text-right font-medium">{{ $invoice->currency }} {{ number_format($item->total, 2) }}</td>
+                                <td class="py-4 text-right">{{ $item->isFixedAmount() ? '—' : number_format($item->quantity, 2) }}</td>
+                                <td class="py-4 text-right">{{ $item->isFixedAmount() ? '—' : ($invoice->currency->value ?? $invoice->currency) . ' ' . number_format($item->unit_price, 2) }}</td>
+                                <td class="py-4 text-right font-medium">{{ ($invoice->currency->value ?? $invoice->currency) }} {{ number_format($item->line_total, 2) }}</td>
+                                @if ($statusValue === 'draft' && \Illuminate\Support\Facades\Gate::check('addItems', $invoice))
+                                    <td class="py-4 text-right">
+                                        <div class="flex gap-2 justify-end">
+                                            <button type="button" wire:click="editItem({{ $item->id }})" class="text-blue-600 hover:text-blue-800 text-sm font-medium">Edit</button>
+                                            <button type="button" wire:click="deleteItem({{ $item->id }})" class="text-red-600 hover:text-red-800 text-sm font-medium" onclick="return confirm('Are you sure you want to delete this line item?')">Delete</button>
+                                        </div>
+                                    </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-8">
+                                <td colspan="{{ $statusValue === 'draft' && \Illuminate\Support\Facades\Gate::check('addItems', $invoice) ? '5' : '4' }}" class="py-8">
                                     <x-empty-state title="No line items" description="Add line items to this invoice." />
                                 </td>
                             </tr>
@@ -258,16 +329,16 @@
                     @if ($invoice->items->count() > 0)
                         <tfoot class="text-sm">
                             <tr class="border-t-2">
-                                <td colspan="3" class="py-3 text-right font-medium text-gray-500">Subtotal:</td>
-                                <td class="py-3 text-right font-medium">{{ $invoice->currency }} {{ number_format($invoice->subtotal, 2) }}</td>
+                                <td colspan="{{ $statusValue === 'draft' && \Illuminate\Support\Facades\Gate::check('addItems', $invoice) ? '4' : '3' }}" class="py-3 text-right font-medium text-gray-500">Subtotal:</td>
+                                <td class="py-3 text-right font-medium">{{ ($invoice->currency->value ?? $invoice->currency) }} {{ number_format($invoice->subtotal, 2) }}</td>
                             </tr>
                             <tr>
-                                <td colspan="3" class="py-2 text-right text-gray-500">Tax ({{ number_format($invoice->tax_rate ?? 0, 2) }}%):</td>
-                                <td class="py-2 text-right">{{ $invoice->currency }} {{ number_format($invoice->tax_total, 2) }}</td>
+                                <td colspan="{{ $statusValue === 'draft' && \Illuminate\Support\Facades\Gate::check('addItems', $invoice) ? '4' : '3' }}" class="py-2 text-right text-gray-500">Tax ({{ number_format($invoice->tax_rate ?? 0, 2) }}%):</td>
+                                <td class="py-2 text-right">{{ ($invoice->currency->value ?? $invoice->currency) }} {{ number_format($invoice->tax_total, 2) }}</td>
                             </tr>
                             <tr class="border-t">
-                                <td colspan="3" class="py-3 text-right font-semibold text-gray-900 text-base">Total:</td>
-                                <td class="py-3 text-right font-semibold text-gray-900 text-base">{{ $invoice->currency }} {{ number_format($invoice->total, 2) }}</td>
+                                <td colspan="{{ $statusValue === 'draft' && \Illuminate\Support\Facades\Gate::check('addItems', $invoice) ? '4' : '3' }}" class="py-3 text-right font-semibold text-gray-900 text-base">Total:</td>
+                                <td class="py-3 text-right font-semibold text-gray-900 text-base">{{ ($invoice->currency->value ?? $invoice->currency) }} {{ number_format($invoice->total, 2) }}</td>
                             </tr>
                         </tfoot>
                     @endif
@@ -278,22 +349,30 @@
             <div class="space-y-4 md:hidden">
                 @forelse ($invoice->items as $item)
                     <div class="border border-gray-100 rounded-lg p-4" wire:key="item-card-{{ $item->id }}">
-                        <div class="font-medium text-gray-900">{{ $item->description }}</div>
+                        <div class="flex justify-between items-start">
+                            <div class="font-medium text-gray-900">{{ $item->description }}</div>
+                            @if ($statusValue === 'draft' && \Illuminate\Support\Facades\Gate::check('addItems', $invoice))
+                                <div class="flex gap-2">
+                                    <button type="button" wire:click="editItem({{ $item->id }})" class="text-blue-600 hover:text-blue-800 text-sm">Edit</button>
+                                    <button type="button" wire:click="deleteItem({{ $item->id }})" class="text-red-600 hover:text-red-800 text-sm" onclick="return confirm('Are you sure?')">Delete</button>
+                                </div>
+                            @endif
+                        </div>
                         @if ($item->notes)
                             <div class="text-sm text-gray-500 mt-1">{{ $item->notes }}</div>
                         @endif
                         <dl class="mt-3 space-y-2 text-sm">
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">Quantity:</dt>
-                                <dd class="text-gray-900">{{ number_format($item->quantity, 2) }}</dd>
+                                <dd class="text-gray-900">{{ $item->isFixedAmount() ? '—' : number_format($item->quantity, 2) }}</dd>
                             </div>
                             <div class="flex justify-between">
                                 <dt class="text-gray-500">Unit Price:</dt>
-                                <dd class="text-gray-900">{{ $invoice->currency }} {{ number_format($item->unit_price, 2) }}</dd>
+                                <dd class="text-gray-900">{{ $item->isFixedAmount() ? '—' : ($invoice->currency->value ?? $invoice->currency) . ' ' . number_format($item->unit_price, 2) }}</dd>
                             </div>
                             <div class="flex justify-between pt-2 border-t">
                                 <dt class="font-medium text-gray-900">Amount:</dt>
-                                <dd class="font-medium text-gray-900">{{ $invoice->currency }} {{ number_format($item->total, 2) }}</dd>
+                                <dd class="font-medium text-gray-900">{{ ($invoice->currency->value ?? $invoice->currency) }} {{ number_format($item->line_total, 2) }}</dd>
                             </div>
                         </dl>
                     </div>
@@ -350,45 +429,51 @@
     @endif
 
     <!-- Confirmation Modals -->
-    <x-modal name="confirm-invoice-issue" :show="$confirmingIssue">
-        <div class="p-6">
-            <h2 class="text-lg font-semibold text-gray-900">Issue Invoice?</h2>
-            <p class="mt-2 text-sm text-gray-600">This will finalize the invoice and make it available to the client. The invoice number and line items will be locked.</p>
-            <div class="mt-6 flex justify-end gap-3">
-                <x-button variant="secondary" x-on:click="$dispatch('close-modal', 'confirm-invoice-issue')" wire:click="$set('confirmingIssue', false)">Cancel</x-button>
-                <x-button variant="primary" wire:click="issue" wire:loading.attr="disabled">
-                    <span wire:loading.remove wire:target="issue">Issue Invoice</span>
-                    <span wire:loading wire:target="issue">Issuing...</span>
-                </x-button>
+    @if ($confirmingIssue)
+        <x-modal name="confirm-invoice-issue" :show="$confirmingIssue">
+            <div class="p-6">
+                <h2 class="text-lg font-semibold text-gray-900">Issue Invoice?</h2>
+                <p class="mt-2 text-sm text-gray-600">This will finalize the invoice and make it available to the client. The invoice number and line items will be locked.</p>
+                <div class="mt-6 flex justify-end gap-3">
+                    <x-button variant="secondary" x-on:click="$dispatch('close-modal', 'confirm-invoice-issue')" wire:click="$set('confirmingIssue', false)">Cancel</x-button>
+                    <x-button variant="primary" wire:click="issue" wire:loading.attr="disabled">
+                        <span wire:loading.remove wire:target="issue">Issue Invoice</span>
+                        <span wire:loading wire:target="issue">Issuing...</span>
+                    </x-button>
+                </div>
             </div>
-        </div>
-    </x-modal>
+        </x-modal>
+    @endif
 
-    <x-modal name="confirm-invoice-void" :show="$confirmingVoid">
-        <div class="p-6">
-            <h2 class="text-lg font-semibold text-gray-900">Void Invoice?</h2>
-            <p class="mt-2 text-sm text-gray-600">This will mark the invoice as void and it will no longer be collectible. This action cannot be undone.</p>
-            <div class="mt-6 flex justify-end gap-3">
-                <x-button variant="secondary" x-on:click="$dispatch('close-modal', 'confirm-invoice-void')" wire:click="$set('confirmingVoid', false)">Cancel</x-button>
-                <x-button variant="danger" wire:click="void" wire:loading.attr="disabled">
-                    <span wire:loading.remove wire:target="void">Void Invoice</span>
-                    <span wire:loading wire:target="void">Voiding...</span>
-                </x-button>
+    @if ($confirmingVoid)
+        <x-modal name="confirm-invoice-void" :show="$confirmingVoid">
+            <div class="p-6">
+                <h2 class="text-lg font-semibold text-gray-900">Void Invoice?</h2>
+                <p class="mt-2 text-sm text-gray-600">This will mark the invoice as void and it will no longer be collectible. This action cannot be undone.</p>
+                <div class="mt-6 flex justify-end gap-3">
+                    <x-button variant="secondary" x-on:click="$dispatch('close-modal', 'confirm-invoice-void')" wire:click="$set('confirmingVoid', false)">Cancel</x-button>
+                    <x-button variant="danger" wire:click="void" wire:loading.attr="disabled">
+                        <span wire:loading.remove wire:target="void">Void Invoice</span>
+                        <span wire:loading wire:target="void">Voiding...</span>
+                    </x-button>
+                </div>
             </div>
-        </div>
-    </x-modal>
+        </x-modal>
+    @endif
 
-    <x-modal name="confirm-invoice-mark-paid" :show="$confirmingMarkPaid">
-        <div class="p-6">
-            <h2 class="text-lg font-semibold text-gray-900">Mark as Paid?</h2>
-            <p class="mt-2 text-sm text-gray-600">This will mark the invoice as fully paid and set the balance due to zero.</p>
-            <div class="mt-6 flex justify-end gap-3">
-                <x-button variant="secondary" x-on:click="$dispatch('close-modal', 'confirm-invoice-mark-paid')" wire:click="$set('confirmingMarkPaid', false)">Cancel</x-button>
-                <x-button variant="primary" wire:click="markPaid" wire:loading.attr="disabled">
-                    <span wire:loading.remove wire:target="markPaid">Mark as Paid</span>
-                    <span wire:loading wire:target="markPaid">Marking...</span>
-                </x-button>
+    @if ($confirmingMarkPaid)
+        <x-modal name="confirm-invoice-mark-paid" :show="$confirmingMarkPaid">
+            <div class="p-6">
+                <h2 class="text-lg font-semibold text-gray-900">Mark as Paid?</h2>
+                <p class="mt-2 text-sm text-gray-600">This will mark the invoice as fully paid and set the balance due to zero.</p>
+                <div class="mt-6 flex justify-end gap-3">
+                    <x-button variant="secondary" x-on:click="$dispatch('close-modal', 'confirm-invoice-mark-paid')" wire:click="$set('confirmingMarkPaid', false)">Cancel</x-button>
+                    <x-button variant="primary" wire:click="markPaid" wire:loading.attr="disabled">
+                        <span wire:loading.remove wire:target="markPaid">Mark as Paid</span>
+                        <span wire:loading wire:target="markPaid">Marking...</span>
+                    </x-button>
+                </div>
             </div>
-        </div>
-    </x-modal>
+        </x-modal>
+    @endif
 </div>

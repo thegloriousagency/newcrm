@@ -80,7 +80,7 @@ class Client extends Model
     public function toSearchableArray(): array
     {
         $projectTeamIds = $this->projects
-            ? $this->projects->flatMap(fn (Project $project) => $project->team?->pluck('id') ?? collect())
+            ? $this->projects->flatMap(fn(Project $project) => $project->team?->pluck('id') ?? collect())
             : collect();
 
         $visibleToUserIds = collect([$this->created_by, $this->updated_by])
@@ -160,7 +160,7 @@ class Client extends Model
     {
         return $query->where(function ($query) use ($user) {
             $query->where('created_by', $user->id)
-                ->orWhereHas('projects', fn ($projectQuery) => $projectQuery->accessibleTo($user));
+                ->orWhereHas('projects', fn($projectQuery) => $projectQuery->accessibleTo($user));
         });
     }
 
@@ -177,15 +177,50 @@ class Client extends Model
 
     /**
      * Get the client's default tax rate
+     * Falls back to any currently effective tax if no default is set
      */
     public function getDefaultTaxRateAttribute(): float
     {
+        // First, try to get the default tax
         $defaultTax = $this->clientTaxes()
             ->default()
             ->currentlyEffective()
             ->first();
 
-        return $defaultTax ? (float) $defaultTax->rate : 0.0;
+        if ($defaultTax) {
+            return (float) $defaultTax->rate;
+        }
+
+        // Fallback: get any currently effective tax rate
+        $effectiveTax = $this->clientTaxes()
+            ->currentlyEffective()
+            ->first();
+
+        return $effectiveTax ? (float) $effectiveTax->rate : 0.0;
+    }
+
+    /**
+     * Get the client's default tax label
+     * Falls back to any currently effective tax label if no default is set
+     */
+    public function getDefaultTaxLabelAttribute(): string
+    {
+        // First, try to get the default tax
+        $defaultTax = $this->clientTaxes()
+            ->default()
+            ->currentlyEffective()
+            ->first();
+
+        if ($defaultTax) {
+            return (string) $defaultTax->tax_type;
+        }
+
+        // Fallback: get any currently effective tax rate
+        $effectiveTax = $this->clientTaxes()
+            ->currentlyEffective()
+            ->first();
+
+        return $effectiveTax ? (string) $effectiveTax->tax_type : 'Tax';
     }
 
     /**

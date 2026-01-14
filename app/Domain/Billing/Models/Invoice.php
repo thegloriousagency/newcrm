@@ -2,6 +2,7 @@
 
 namespace App\Domain\Billing\Models;
 
+use App\Domain\Billing\Models\InvoiceDocument;
 use App\Domain\Client\Models\Client;
 use App\Domain\Project\Models\Project;
 use App\Domain\Shared\Enums\Currency;
@@ -42,6 +43,7 @@ class Invoice extends Model
         'subtotal',
         'tax_total',
         'tax_rate',
+        'tax_label',
         'total',
         'balance_due',
         'created_by',
@@ -68,10 +70,10 @@ class Invoice extends Model
             if (auth()->check()) {
                 $invoice->created_by = auth()->id();
             }
-            if (! $invoice->status) {
+            if (!$invoice->status) {
                 $invoice->status = InvoiceStatus::DRAFT;
             }
-            if (! $invoice->balance_due && $invoice->total) {
+            if (!$invoice->balance_due && $invoice->total) {
                 $invoice->balance_due = $invoice->total;
             }
         });
@@ -101,6 +103,16 @@ class Invoice extends Model
     public function items(): HasMany
     {
         return $this->hasMany(InvoiceItem::class)->orderBy('sort_order');
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(InvoiceDocument::class);
+    }
+
+    public function pdfDocuments(): HasMany
+    {
+        return $this->documents()->where('type', 'pdf');
     }
 
     public function creator(): BelongsTo
@@ -203,5 +215,59 @@ class Invoice extends Model
             ->where('balance_due', '>', 0)
             ->whereNotNull('due_date')
             ->whereDate('due_date', '<', now()->startOfDay());
+    }
+
+    /**
+     * Get the latest PDF document for this invoice
+     */
+    public function latestPdf(): ?InvoiceDocument
+    {
+        return $this->pdfDocuments()
+            ->orderByDesc('version')
+            ->first();
+    }
+
+    /**
+     * Get all PDF documents for this invoice
+     */
+    public function allPdfs()
+    {
+        return $this->pdfDocuments()
+            ->orderByDesc('version')
+            ->get();
+    }
+
+    /**
+     * Determine the next PDF version number
+     */
+    public function nextPdfVersion(): int
+    {
+        $latest = $this->latestPdf();
+        return ($latest?->version ?? 0) + 1;
+    }
+
+    /**
+     * Check if this invoice has any PDF documents
+     */
+    public function hasPdf(): bool
+    {
+        return $this->pdfDocuments()->exists();
+    }
+
+    /**
+     * Check if PDF generation is available for this invoice
+     */
+    public function canGeneratePdf(): bool
+    {
+        return !$this->isDraft() && config('invoice_pdf.enabled', false);
+    }
+
+    /**
+     * Get the download URL for the latest PDF
+     */
+    public function getPdfDownloadUrl(): ?string
+    {
+        $latestPdf = $this->latestPdf();
+        return $latestPdf?->getDownloadUrl();
     }
 }

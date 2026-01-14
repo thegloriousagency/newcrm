@@ -211,7 +211,7 @@ class TasksList extends Component
     public function applyBulkAction(): void
     {
         if (empty($this->selected) || $this->bulkAction === '') {
-            session()->flash('error', 'Select tasks and a bulk action first.');
+            toast()->error('Select tasks and a bulk action first.');
             return;
         }
 
@@ -438,7 +438,7 @@ class TasksList extends Component
                 break;
             case 'status':
                 if (! $this->bulkStatus) {
-                    session()->flash('error', 'Select a status for the bulk update.');
+                    toast()->error('Select a status for the bulk update.');
                     return;
                 }
                 $service->bulkStatus($user, $taskIds, $this->bulkStatus);
@@ -446,7 +446,7 @@ class TasksList extends Component
                 break;
             case 'priority':
                 if (! $this->bulkPriority) {
-                    session()->flash('error', 'Select a priority for the bulk update.');
+                    toast()->error('Select a priority for the bulk update.');
                     return;
                 }
                 $service->bulkPriority($user, $taskIds, $this->bulkPriority);
