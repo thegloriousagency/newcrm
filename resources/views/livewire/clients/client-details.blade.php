@@ -54,6 +54,7 @@ $statusStyles = $activeProject
 <nav class="flex gap-4">
 <button class="pb-3 text-sm font-medium {{ $tab === 'details' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500' }}" wire:click="$set('tab', 'details')">Details</button>
 <button class="pb-3 text-sm font-medium {{ $tab === 'projects' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500' }}" wire:click="$set('tab', 'projects')">Projects ({{ $client->projects->count() }})</button>
+<button class="pb-3 text-sm font-medium {{ $tab === 'taxes' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500' }}" wire:click="$set('tab', 'taxes')">Tax Rates ({{ $client->clientTaxes->count() }})</button>
 <button class="pb-3 text-sm font-medium {{ $tab === 'activities' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500' }}" wire:click="$set('tab', 'activities')">Activity</button>
 </nav>
 </div>
@@ -148,24 +149,26 @@ $statusStyles = $activeProject
  @endforelse
  </div>
 </div>
+ @elseif ($tab === 'taxes')
+     @livewire('clients.client-tax-manager', ['client' => $client], key($client->id))
  @else
- <div class="bg-white shadow rounded-lg p-6">
-<div class="space-y-4">
- @forelse ($client->activities as $activity)
- <div class="flex items-start gap-4 border-b border-gray-100 pb-4" wire:key="client-activity-{{ $activity->id }}">
-<div class="h-9 w-9 rounded-full bg-gray-100 flex items-center justify-center text-sm text-gray-600">
- {{ strtoupper(substr($activity->causer?->name ?? 'S', 0, 1)) }}
- </div>
-<div>
-<p class="text-sm text-gray-700">{{ $activity->description }}</p>
-<p class="text-xs text-gray-500 mt-1">{{ $activity->causer?->name ?? 'System' }} - {{ $activity->created_at->diffForHumans() }}</p>
-</div>
-</div>
- @empty
- <x-empty-state title="No activity" description="Client activity will appear here." />
- @endforelse
- </div>
-</div>
+     <div class="bg-white shadow rounded-lg p-6">
+         <div class="space-y-4">
+             @forelse ($client->activities as $activity)
+                 <div class="flex items-start gap-4 border-b border-gray-100 pb-4" wire:key="client-activity-{{ $activity->id }}">
+                     <div class="h-9 w-9 rounded-full bg-gray-100 flex items-center justify-center text-sm text-gray-600">
+                         {{ strtoupper(substr($activity->causer?->name ?? 'S', 0, 1)) }}
+                     </div>
+                     <div>
+                         <p class="text-sm text-gray-700">{{ $activity->description }}</p>
+                         <p class="text-xs text-gray-500 mt-1">{{ $activity->causer?->name ?? 'System' }} - {{ $activity->created_at->diffForHumans() }}</p>
+                     </div>
+                 </div>
+             @empty
+                 <x-empty-state title="No activity" description="Client activity will appear here." />
+             @endforelse
+         </div>
+     </div>
  @endif
 
  <x-modal name="confirm-client-detail-delete" :show="$confirmingDelete">

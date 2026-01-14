@@ -84,6 +84,14 @@ class HeaderContext
             $context['title'] = 'Edit Project';
         }
 
+        if ($name === 'invoices.index') {
+            $context['title'] = 'Invoices';
+        }
+
+        if ($name === 'invoices.create') {
+            $context['title'] = 'Create Invoice';
+        }
+
         if ($name === 'projects.show') {
             $project = $route?->parameter('project');
             $label = $this->projectLabel($project);
@@ -98,6 +106,15 @@ class HeaderContext
             $label = $this->clientLabel($client);
             $context['breadcrumbs'] = [
                 ['label' => 'Clients', 'url' => route('clients.index')],
+                ['label' => $label],
+            ];
+        }
+
+        if ($name === 'invoices.show') {
+            $invoice = $route?->parameter('invoice');
+            $label = $invoice?->number ?: 'Invoice';
+            $context['breadcrumbs'] = [
+                ['label' => 'Invoices', 'url' => route('invoices.index')],
                 ['label' => $label],
             ];
         }

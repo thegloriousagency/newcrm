@@ -5,60 +5,67 @@ use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
-new #[Layout('layouts.guest')] class extends Component
-{
- public LoginForm $form;
+new #[Layout('layouts.guest')] class extends Component {
+    public LoginForm $form;
 
- /**
- * Handle an incoming authentication request.
- */
- public function login(): void
- {
- $this->validate();
+    /**
+     * Handle an incoming authentication request.
+     */
+    public function login(): void
+    {
+        $this->validate();
 
- $this->form->authenticate();
+        $this->form->authenticate();
 
- Session::regenerate();
+        Session::regenerate();
 
- $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
- }
+        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+    }
 }; ?>
 <div>
-<!-- Session Status -->
-<x-auth-session-status class="mb-4" :status="session('status')" />
-<form wire:submit="login">
-<!-- Email Address -->
-<div>
-<x-input-label for="email" :value="__('Email')" />
-<x-text-input wire:model="form.email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus autocomplete="username" />
-<x-input-error :messages="$errors->get('form.email')" class="mt-2" />
-</div>
-<!-- Password -->
-<div class="mt-4">
-<x-input-label for="password" :value="__('Password')" />
-<x-text-input wire:model="form.password" id="password" class="block mt-1 w-full"
- type="password"
- name="password"
- required autocomplete="current-password" />
-<x-input-error :messages="$errors->get('form.password')" class="mt-2" />
-</div>
-<!-- Remember Me -->
-<div class="block mt-4">
-<label for="remember" class="inline-flex items-center">
-<input wire:model="form.remember" id="remember" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-<span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-</label>
-</div>
-<div class="flex items-center justify-end mt-4">
- @if (Route::has('password.request'))
- <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}" wire:navigate>
- {{ __('Forgot your password?') }}
- </a>
- @endif
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold tracking-tight text-gray-900">Login to Dashboard</h1>
+        <p class="mt-2 text-sm text-gray-500">Fill the below form to login</p>
+    </div>
 
- <x-primary-button class="ms-3">
- {{ __('Log in') }}
- </x-primary-button>
-</div>
-</form>
+    <!-- Session Status -->
+    <x-auth-session-status class="mb-4" :status="session('status')" />
+
+    <form wire:submit="login" class="space-y-5">
+        <!-- Email Address -->
+        <div>
+            <x-input-label for="email" :value="__('Email')" class="text-sm font-medium text-gray-700" />
+            <x-text-input wire:model="form.email" id="email"
+                class="block mt-1.5 w-full rounded-lg border-gray-300 shadow-sm focus:border-violet-500 focus:ring-violet-500"
+                type="email" name="email" placeholder="Enter email address" required autofocus
+                autocomplete="username" />
+            <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+        </div>
+
+        <!-- Password -->
+        <div>
+            <x-input-label for="password" :value="__('Password')" class="text-sm font-medium text-gray-700" />
+            <x-text-input wire:model="form.password" id="password"
+                class="block mt-1.5 w-full rounded-lg border-gray-300 shadow-sm focus:border-violet-500 focus:ring-violet-500"
+                type="password" name="password" placeholder="Enter password" required autocomplete="current-password" />
+            <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
+        </div>
+
+        <!-- Forgot Password Link -->
+        <div class="text-left">
+            @if (Route::has('password.request'))
+                <a class="text-sm font-medium text-violet-600 hover:text-violet-500" href="{{ route('password.request') }}"
+                    wire:navigate>
+                    Forgot Password?
+                </a>
+            @endif
+        </div>
+
+        <!-- Login Button -->
+        <button type="submit"
+            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-violet-500 transition-all duration-200">
+            Login
+        </button>
+    </form>
 </div>

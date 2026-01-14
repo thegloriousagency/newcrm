@@ -2,11 +2,15 @@
 
 namespace App\Providers;
 
+use App\Domain\Billing\Models\Invoice;
+use App\Domain\Billing\Models\InvoiceItem;
 use App\Domain\Client\Models\Client;
 use App\Domain\Project\Models\Payment;
 use App\Domain\Project\Models\Project;
 use App\Domain\Task\Models\Task;
 use App\Observers\ClientObserver;
+use App\Observers\InvoiceItemObserver;
+use App\Observers\InvoiceObserver;
 use App\Observers\PaymentObserver;
 use App\Observers\ProjectObserver;
 use App\Observers\TaskObserver;
@@ -34,6 +38,8 @@ class AppServiceProvider extends ServiceProvider
         Project::observe(ProjectObserver::class);
         Payment::observe(PaymentObserver::class);
         Task::observe(TaskObserver::class);
+        Invoice::observe(InvoiceObserver::class);
+        InvoiceItem::observe(InvoiceItemObserver::class);
 
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());

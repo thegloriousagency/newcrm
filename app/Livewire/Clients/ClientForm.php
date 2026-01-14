@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Clients;
 
+use App\Domain\Billing\Models\ClientTax;
 use App\Domain\Client\Models\Client;
 use App\Domain\Shared\Enums\ClientStatus;
 use App\Domain\Shared\Enums\ClientType;
@@ -31,6 +32,13 @@ class ClientForm extends Component
     public ?string $notes = null;
     public $logo = null;
     public ?string $existingLogo = null;
+    
+    // Tax configuration
+    public bool $hasDefaultTax = false;
+    public ?float $defaultTaxRate = null;
+    public array $taxTypes = ['GST', 'VAT', 'PST', 'Sales Tax', 'Custom'];
+    public string $selectedTaxType = 'Custom';
+    public ?float $customTaxRate = null;
 
     public function mount(?Client $client = null): void
     {
@@ -54,6 +62,21 @@ class ClientForm extends Component
         $this->status = $this->client->status?->value ?? 'active';
         $this->notes = $this->client->notes;
         $this->existingLogo = $this->client->logo;
+        
+        // Load tax configuration
+        $this->loadTaxConfiguration();
+    }
+    
+    public function loadTaxConfiguration(): void
+    {
+        if ($this->client) {
+            $defaultTax = $this->client->clientTaxes()->default()->first();
+            if ($defaultTax) {
+                $this->hasDefaultTax = true;
+                $this->defaultTaxRate = (float) $defaultTax->rate;
+                $this->selectedTaxType = $defaultTax->tax_type;
+            }
+        }
     }
 
     protected function rules(): array
@@ -72,6 +95,10 @@ class ClientForm extends Component
             'status' => ['required', new Enum(ClientStatus::class)],
             'notes' => ['nullable', 'string'],
             'logo' => ['nullable', 'image', 'mimes:jpeg,jpg,png,svg,webp', 'max:2048'],
+            'hasDefaultTax' => ['boolean'],
+            'defaultTaxRate' => ['nullable', 'required_if:hasDefaultTax,true', 'numeric', 'min:0', 'max:100'],
+            'selectedTaxType' => ['nullable', 'string', 'max:100'],
+            'customTaxRate' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ];
     }
 
@@ -94,8 +121,26 @@ class ClientForm extends Component
             unset($validated['logo']);
         }
 
+        // Handle tax configuration
+        $taxData = null;
+        if ($this->hasDefaultTax && $this->defaultTaxRate) {
+            $taxData = [
+                'tax_type' => $this->selectedTaxType,
+                'rate' => $this->customTaxRate ? (float) $this->customTaxRate : (float) $this->defaultTaxRate,
+                'is_default' => true,
+                'is_active' => true,
+            ];
+        }
+
         if ($this->client) {
             $this->client->update($validated);
+            
+            // Update/create tax configuration
+            if ($taxData) {
+                $this->client->clientTaxes()->update(['is_default' => false]); // Remove existing default
+                $this->client->clientTaxes()->create($taxData);
+            }
+            
             session()->flash('message', 'Client updated successfully');
             $this->redirect(route('clients.show', $this->client->id), navigate: true);
             return;
@@ -109,6 +154,11 @@ class ClientForm extends Component
             $imageService = new ImageUploadService();
             $logoFilename = $imageService->uploadLogo($this->logo, 'client', $client->id);
             $client->update(['logo' => $logoFilename]);
+        }
+
+        // Create tax configuration if specified
+        if ($taxData) {
+            $client->clientTaxes()->create($taxData);
         }
 
         session()->flash('message', 'Client created successfully');

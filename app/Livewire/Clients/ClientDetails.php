@@ -13,7 +13,7 @@ class ClientDetails extends Component
 
     public function mount(Client $client): void
     {
-        $this->client = Client::with(['projects.team', 'activities.causer'])
+        $this->client = Client::with(['projects.team', 'activities.causer', 'clientTaxes'])
             ->findOrFail($client->id);
     }
 

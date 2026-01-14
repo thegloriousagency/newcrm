@@ -2,6 +2,7 @@
 
 namespace App\Domain\Client\Models;
 
+use App\Domain\Billing\Models\ClientTax;
 use App\Domain\Project\Models\Project;
 use App\Domain\Shared\Enums\ClientStatus;
 use App\Domain\Shared\Enums\ClientType;
@@ -115,6 +116,11 @@ class Client extends Model
         return $this->hasMany(Project::class);
     }
 
+    public function clientTaxes(): HasMany
+    {
+        return $this->hasMany(ClientTax::class);
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -167,6 +173,29 @@ class Client extends Model
             return null;
         }
         return asset('storage/logos/clients/' . $this->logo);
+    }
+
+    /**
+     * Get the client's default tax rate
+     */
+    public function getDefaultTaxRateAttribute(): float
+    {
+        $defaultTax = $this->clientTaxes()
+            ->default()
+            ->currentlyEffective()
+            ->first();
+
+        return $defaultTax ? (float) $defaultTax->rate : 0.0;
+    }
+
+    /**
+     * Get the client's currently effective taxes
+     */
+    public function getCurrentTaxesAttribute()
+    {
+        return $this->clientTaxes()
+            ->currentlyEffective()
+            ->get();
     }
 
     /**

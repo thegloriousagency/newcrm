@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\BillingProfileController;
+use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\InvoiceItemController;
 use App\Http\Controllers\Api\V1\ActivityController;
 use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\FinancialReportController;
+use App\Http\Controllers\Api\V1\InvoiceReportsController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\ReportController;
@@ -38,6 +42,14 @@ Route::prefix('v1')->group(function () {
         Route::delete('webhooks/{webhook}', [WebhookController::class, 'destroy']);
         Route::get('webhooks/{webhook}/deliveries', [WebhookController::class, 'deliveries']);
 
+        // Billing Profiles
+        Route::get('billing-profiles', [BillingProfileController::class, 'index']);
+        Route::post('billing-profiles', [BillingProfileController::class, 'store'])->middleware('idempotency');
+        Route::get('billing-profiles/{billingProfile}', [BillingProfileController::class, 'show']);
+        Route::put('billing-profiles/{billingProfile}', [BillingProfileController::class, 'update']);
+        Route::delete('billing-profiles/{billingProfile}', [BillingProfileController::class, 'destroy']);
+        Route::post('billing-profiles/{id}/restore', [BillingProfileController::class, 'restore']);
+
         // Clients
         Route::get('clients', [ClientController::class, 'index']);
         Route::post('clients', [ClientController::class, 'store'])->middleware('idempotency');
@@ -69,6 +81,28 @@ Route::prefix('v1')->group(function () {
         Route::post('projects/{project}/tags', [ProjectController::class, 'attachTags']);
         Route::post('projects/{project}/logo', [ProjectController::class, 'uploadLogo']);
         Route::delete('projects/{project}/logo', [ProjectController::class, 'deleteLogo']);
+
+        // Invoices
+        Route::get('invoices', [InvoiceController::class, 'index']);
+        Route::get('projects/{project}/invoices', [InvoiceController::class, 'indexByProject']);
+        Route::post('projects/{project}/invoices', [InvoiceController::class, 'store'])->middleware('idempotency');
+
+        // Invoice Reports (must be before dynamic routes)
+        Route::middleware('throttle:reports')->group(function () {
+            Route::get('invoices/summary', [InvoiceReportsController::class, 'summary'])->name('api.v1.invoices.summary');
+            Route::get('invoices/outstanding', [InvoiceReportsController::class, 'outstanding'])->name('api.v1.invoices.outstanding');
+            Route::get('invoices/overdue', [InvoiceReportsController::class, 'overdue'])->name('api.v1.invoices.overdue');
+        });
+
+        Route::get('invoices/{invoice}', [InvoiceController::class, 'show']);
+        Route::put('invoices/{invoice}', [InvoiceController::class, 'update']);
+        Route::delete('invoices/{invoice}', [InvoiceController::class, 'destroy']);
+        Route::put('invoices/{invoice}/status', [InvoiceController::class, 'updateStatus']);
+
+        // Invoice Items
+        Route::post('invoices/{invoice}/items', [InvoiceItemController::class, 'store']);
+        Route::put('invoice-items/{invoiceItem}', [InvoiceItemController::class, 'update']);
+        Route::delete('invoice-items/{invoiceItem}', [InvoiceItemController::class, 'destroy']);
 
         // Payments
         Route::get('projects/{project}/payments', [PaymentController::class, 'index']);

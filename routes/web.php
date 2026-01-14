@@ -5,6 +5,8 @@ use App\Livewire\Activities\ActivitiesList;
 use App\Livewire\Clients\ClientDetails;
 use App\Livewire\Clients\ClientForm;
 use App\Livewire\Clients\ClientsList;
+use App\Livewire\Invoices\InvoiceShow;
+use App\Livewire\Invoices\InvoicesList;
 use App\Livewire\Projects\ProjectDetails;
 use App\Livewire\Projects\ProjectForm;
 use App\Livewire\Projects\ProjectsList;
@@ -38,12 +40,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('projects/{project}', ProjectDetails::class)->name('projects.show');
     Route::get('projects/{project}/edit', ProjectForm::class)->name('projects.edit');
 
+    Route::get('invoices', InvoicesList::class)->name('invoices.index');
+    Route::get('invoices/create', \App\Livewire\Invoices\InvoiceCreate::class)->name('invoices.create');
+    Route::get('invoices/{invoice}', InvoiceShow::class)->name('invoices.show');
+    Route::get('invoices/{invoice}/edit', \App\Livewire\Invoices\InvoiceEdit::class)->name('invoices.edit');
+
     Route::get('activities', ActivitiesList::class)->name('activities.index');
 
     Route::get('reports/financials/monthly', MonthlyFinancials::class)->name('reports.financials.monthly');
     Route::get('reports/financials/outstanding', OutstandingBalances::class)->name('reports.financials.outstanding');
 
     Route::get('settings/account', AccountSettings::class)->name('settings.account');
+
+    Route::get('billing-profiles', \App\Livewire\BillingProfiles\BillingProfilesList::class)->name('billing-profiles.index');
+    Route::get('billing-profiles/create', \App\Livewire\BillingProfiles\BillingProfileForm::class)->name('billing-profiles.create');
+    Route::get('billing-profiles/{billingProfile}', \App\Livewire\BillingProfiles\BillingProfileShow::class)->name('billing-profiles.show');
+    Route::get('billing-profiles/{billingProfile}/edit', \App\Livewire\BillingProfiles\BillingProfileForm::class)->name('billing-profiles.edit');
 
     Route::get('tasks/inbox', Inbox::class)->name('tasks.inbox');
     Route::get('tasks/today', Today::class)->name('tasks.today');

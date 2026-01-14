@@ -118,12 +118,79 @@
  @error('logo') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
  <p class="text-xs text-gray-500 mt-1">Supported formats: JPG, PNG, SVG, WebP. Max size: 2MB</p>
 </div>
+<!-- Tax Configuration Section -->
+<div class="border-t border-gray-200 pt-6">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Tax Configuration</h3>
+    
+    <div class="space-y-4">
+        <div class="flex items-center">
+            <input
+                type="checkbox"
+                wire:model="hasDefaultTax"
+                id="hasDefaultTax"
+                class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            >
+            <label for="hasDefaultTax" class="ml-2 text-sm text-gray-700">Set default tax rate for this client</label>
+        </div>
+        
+        @if ($hasDefaultTax)
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                    <label class="text-sm font-medium text-gray-700">Tax Type</label>
+                    <select class="mt-1 block w-full rounded-md border-gray-300" wire:model="selectedTaxType">
+                        @foreach ($taxTypes as $taxType)
+                            <option value="{{ $taxType }}">{{ $taxType }}</option>
+                        @endforeach
+                    </select>
+                    @error('selectedTaxType') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                </div>
+                
+                <div>
+                    <label class="text-sm font-medium text-gray-700">Tax Rate (%)</label>
+                    @if ($selectedTaxType === 'Custom')
+                        <input
+                            type="number"
+                            step="0.001"
+                            min="0"
+                            max="100"
+                            wire:model="customTaxRate"
+                            class="mt-1 block w-full rounded-md border-gray-300"
+                            placeholder="Enter custom tax rate"
+                        >
+                        @error('customTaxRate') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    @else
+                        <input
+                            type="number"
+                            step="0.001"
+                            min="0"
+                            max="100"
+                            wire:model="defaultTaxRate"
+                            class="mt-1 block w-full rounded-md border-gray-300"
+                            placeholder="Enter tax rate"
+                        >
+                        @error('defaultTaxRate') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    @endif
+                </div>
+            </div>
+            
+            @if ($isEditMode && $client->clientTaxes->count() > 0)
+                <div class="bg-blue-50 border border-blue-200 rounded-md p-4">
+                    <p class="text-sm text-blue-800">
+                        This client has {{ $client->clientTaxes->count() }} tax rate(s) configured.
+                        You can manage them in the client details page.
+                    </p>
+                </div>
+            @endif
+        @endif
+    </div>
+</div>
+
 <div class="flex items-center justify-between">
-<a href="{{ route('clients.index') }}" class="text-sm text-gray-600 hover:text-gray-800">Cancel</a>
-<x-button type="submit" wire:loading.attr="disabled">
-<span wire:loading.remove>Save Client</span>
-<span wire:loading>Saving...</span>
-</x-button>
+    <a href="{{ route('clients.index') }}" class="text-sm text-gray-600 hover:text-gray-800">Cancel</a>
+    <x-button type="submit" wire:loading.attr="disabled">
+        <span wire:loading.remove>Save Client</span>
+        <span wire:loading>Saving...</span>
+    </x-button>
 </div>
 </form>
 </div>
